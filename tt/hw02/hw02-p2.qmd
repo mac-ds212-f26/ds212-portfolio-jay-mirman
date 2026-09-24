@@ -1,0 +1,220 @@
+---
+title: "HW02-P2 Adv Data Viz"
+format: 
+  html: 
+    embed-resources: true
+---
+
+## Instructions
+
+**Task:** Open up the New York Times article [A Summer of Strikes](https://www.nytimes.com/interactive/2023/09/03/business/economy/strikes-union-sag-uaw.html), and scroll down to the plot titled "Union membership has fallen sharply over the past four decades (Share of the work force in a union, by industry)".
+
+![](https://hash-mac.github.io/stat212site-sp26/images/challenge-2-goal.png)
+
+Using `ggplot2` and other tools in R, recreate this plot. Note that you will need to create the data underlying the plot yourself. You can create this data in R with `tibble()`. You can also write the data in Excel or Google Sheets and export it as a CSV file.
+
+**Requirements:**
+
+- Overall
+  - Panels for "All workers", "By Sector", and "By Industry" are shown.
+  - Arrows showing the change from 1983 to 2022 are shown.
+    - Note: be sure that the arrows all point in the correct direction!
+  - The actual percentages in 1983 and 2022 are shown as text.
+  - X-axis tick marks are at 0, 25, and 50.
+  - Plot title says "Union membership has fallen sharply over the past four decades".
+  - Plot subtitle says "Share of the work force in a union, by industry".
+- Resource reflection
+    - At least 1 resource is listed
+    - At least 3 sentences about resources and their helpfulness in the task
+
+**Bonus**: Additional possibilities to enhance your visualization include adjusting the default aesthetics of the arrows, aligning your plots neatly, and adding margins in order to left-align the y-axis text. 
+
+
+
+
+
+## Setup
+
+```{r}
+# Code for loading packages
+# And code for reading in data if using the Excel/Google Sheets-->CSV approach
+library(tidyverse)
+```
+
+```{r}
+# Code for generating the data (if using the tibble() approach)
+
+
+union_data <- tibble(
+  section = c(
+    "",
+    "By Sector", "By Sector",
+    "By Industry", "By Industry", "By Industry",
+    "By Industry", "By Industry", "By Industry",
+    "By Industry", "By Industry", "By Industry"
+  ),
+
+  industry = c(
+    "All workers",
+    "Public sector",
+    "Private sector",
+    "Agriculture",
+    "Construction",
+    "Manufacturing",
+    "Wholesale and retail trade",
+    "Transportation and utilities",
+    "Information",
+    "Financial activities",
+    "Professional and business services",
+    "Education and health services"
+  ),
+
+  pct_1983 = c(
+    20.1,
+    35.9,
+    16.5,
+    7.1,
+    23.4,
+    23.5,
+    14.5,
+    21.1,
+    20.8,
+    10.6,
+    7.0,
+    16.3
+  ),
+
+  pct_2022 = c(
+    10.1,
+    32.6,
+    6.0,
+    1.3,
+    10.6,
+    9.2,
+    4.1,
+    8.6,
+    7.1,
+    1.8,
+    2.5,
+    7.1
+  )
+)
+
+union_data <- union_data |>
+  mutate(
+    change = pct_2022 - pct_1983
+  )
+
+```
+
+
+
+
+## Visualization
+
+
+```{r}
+# Code for recreating the visualization
+# Use as many code chunks as you need to organize your work well
+
+ggplot(
+  union_data,
+  aes(
+    y = fct_rev(industry)
+  )
+) +
+
+  geom_segment(
+    aes(
+      x = pct_1983,
+      xend = pct_2022,
+      yend = fct_rev(industry)
+    ),
+    arrow = arrow(
+      length = unit(0.12, "inches"),
+      type = "closed"
+    )
+  ) +
+  geom_text(
+    aes(
+      x = pct_1983,
+      label = round(pct_1983, 0)
+    ),
+    hjust = -0.2
+  ) +
+  geom_text(
+    aes(
+      x = pct_2022,
+      label = round(pct_2022, 1)
+    ),
+    hjust = 1.2,
+  ) +
+  facet_grid(
+    rows = vars(section),
+    scales = "free_y",
+    space = "free_y"
+  ) +
+  scale_x_continuous(
+    breaks = c(0, 25, 50),
+    limits = c(0, 55),
+    labels = function(x) paste0(x, "%")
+  ) +
+  labs(
+    title = "Union membership has fallen sharply over the past four decades",
+    subtitle = "Share of the work force in a union, by industry",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      size = 12,
+      face = "bold",
+      hjust = 2
+    ),
+    plot.subtitle = element_text(
+      size = 7,
+      hjust = -0.5
+    ),
+    strip.text = element_text(
+      face = "bold",
+      size = 8,
+    ),
+    strip.background = element_blank(),
+    axis.text.y = element_text(
+      color = "black",
+      size = 9
+    ),
+    axis.text.x = element_text(
+      color = "black"
+    ),
+    panel.grid.major.x = element_line(
+      color = "gray85",
+      linewidth = 0.4
+    ),
+    panel.spacing = unit(1, "lines")
+  )
+
+```
+
+
+
+## Resources Reflection (required)
+
+List the resources you used to help with this assignment then write 3-5 sentence reflection on which resources were most helpful in finishing this task.
+
+**Resources:**
+
+- ICA03
+- https://ggplot2.tidyverse.org/reference/
+- https://ggplot2.tidyverse.org/reference/geom_linerange.html
+- https://ggplot2.tidyverse.org/reference/geom_tile.html
+- tibble documentation
+- google when confused
+
+**Reflection:**
+
+This one struck me as a lot harder than p1. Figuring out how to hjust text such that it would appear in the correct location took a while. Not totally sure why my By Sector data is below the By Industry data when that isnt how the tibble is oriented, but I dont think thats a big deal. I put the section headings vertical and on the right because that seemed easier than otherwise. Figuring out how to draw arrows actually took me a suprisingly long amount of time. I used google a fair amount for random stuff i couldnt find in the documentation, like setting up the correct theme. 
+
+
+
