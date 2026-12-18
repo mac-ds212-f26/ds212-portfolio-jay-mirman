@@ -3,3 +3,84 @@ title: "Personal Visualization Journey"
 ---
 
 Add content here
+
+```{r}
+library(tidyverse)
+library(slider)
+library(dplyr)
+library(ggplot2)
+```
+
+```{r}
+mtg <- read_csv("MTG.csv")
+```
+```{r}
+# Filter DSK matches and arrange chronologically
+dsk <- mtg %>%
+  filter(Set == "DSK") %>%
+  slice(n():1) %>%
+  mutate(
+    Match = row_number(),
+    Winrate = slide_dbl(
+      `Match W`,
+      mean,
+      .before = 49,
+      .complete = TRUE
+    ) * 100
+  ) %>%
+  filter(!is.na(Winrate))
+
+# Create the graph
+ggplot(dsk, aes(x = Match, y = Winrate)) +
+  geom_line(
+    color = "#4385F5",
+    linewidth = 1.3
+  ) +
+  scale_y_continuous(
+    limits = c(0, 100),
+    breaks = c(25, 50, 75, 100),
+    labels = scales::label_percent(scale = 1)
+  ) +
+  labs(
+    title = "DSK Winrate Over 50 Matches",
+    subtitle = "Jay Mirman's rolling winrate for DSK",
+    x = "Matches",
+    y = "Winrate",
+    caption = "Data collected from Jay Mirman's Magic the Gathering matches over 2021 to 2026"
+
+  ) +
+  theme_minimal() +
+  theme(
+    plot.background = element_rect(
+      fill = "#CFE3F3",
+      color = NA
+    ),
+    panel.background = element_rect(
+      fill = "#CFE3F3",
+      color = NA
+    ),
+    panel.grid.major = element_line(
+      color = "#A9C3D6",
+      linewidth = 0.5
+    ),
+    panel.grid.minor = element_blank(),
+    axis.text = element_text(
+      color = "#333333",
+      size = 11
+    ),
+    plot.title = element_text(
+      face = "bold",
+      size = 15,
+      hjust = 0.5
+    ),
+    plot.subtitle = element_text(
+      hjust = 0.5
+    ),
+    plot.caption = element_text(
+      size = 9,
+      color = "#555555",
+      hjust = .9
+    )
+  )
+```
+
